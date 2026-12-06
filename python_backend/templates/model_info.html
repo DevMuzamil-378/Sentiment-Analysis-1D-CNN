@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Model Information{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>1D CNN Model Architecture &amp; Metadata</h1>
+  <p>Verified configuration, dataset source, saved evaluation metrics, and version history for the active model.</p>
+</div>
+
+{% if overview.active_model %}
+<div class="grid-2">
+  <div class="card">
+    <h2>Active Model Metadata</h2>
+    <table>
+      <tbody>
+        <tr><th>Active Version</th><td><span class="badge badge-active">{{ overview.active_model.version_id }}</span></td></tr>
+        <tr><th>Model Type</th><td>1D Convolutional Neural Network (1D CNN)</td></tr>
+        <tr><th>Execution Engine</th><td>{{ overview.active_model.engine }}</td></tr>
+        <tr><th>Trained Timestamp (UTC)</th><td>{{ overview.active_model.trained_at[:19] }}</td></tr>
+        <tr><th>Vocabulary Size</th><td>{{ overview.active_model.vocab_size }} tokens</td></tr>
+        <tr><th>Input Sequence Length</th><td>{{ overview.active_model.max_seq_len }} tokens</td></tr>
+        <tr><th>Output Classes (3)</th><td>{{ overview.active_model.classes|join(', ') }}</td></tr>
+        <tr><th>Trainable Parameters</th><td>{{ "{:,}".format(overview.active_model.parameter_count) }}</td></tr>
+        <tr><th>Training / Val Split</th><td>{{ overview.active_model.train_samples }} train / {{ overview.active_model.val_samples }} val</td></tr>
+        <tr><th>Best Val Accuracy / Loss</th><td>{{ "%.2f"|format(overview.active_model.best_val_accuracy * 100) }}% / {{ "%.4f"|format(overview.active_model.best_val_loss) }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Layer-by-Layer 1D CNN Architecture</h2>
+    <ol style="padding-left:20px;line-height:1.8;">
+      {% for layer in overview.active_model.architecture_layers %}
+        <li><code>{{ layer }}</code></li>
+      {% endfor %}
+    </ol>
+    {% if overview.dataset %}
+      <h3 style="margin-top:16px;">Dataset Source &amp; Limitations</h3>
+      <p style="font-size:0.88rem;color:var(--muted);">
+        <strong>Source:</strong> {{ overview.dataset.source.source_type }} ({{ overview.dataset.clean_records }} clean records:
+        Positive {{ overview.dataset.class_counts.Positive }}, Negative {{ overview.dataset.class_counts.Negative }}, Neutral {{ overview.dataset.class_counts.Neutral }}).<br>
+        <strong>License:</strong> {{ overview.dataset.source.license }}<br>
+        <strong>Limitations:</strong> {{ overview.dataset.source.limitations }}
+      </p>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+{% if overview.evaluation %}
+<div class="card">
+  <h2>Untouched Held-Out Test Set Classification Report ({{ overview.evaluation.test_metrics.total_samples }} samples)</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Class</th><th>Precision</th><th>Recall</th><th>F1-Score</th><th>Support</th></tr>
+      </thead>
+      <tbody>
+        {% for cls, m in overview.evaluation.test_metrics.per_class.items() %}
+        <tr>
+          <td><span class="badge badge-{{ cls|lower }}">{{ cls }}</span></td>
+          <td>{{ "%.2f"|format(m.precision * 100) }}%</td>
+          <td>{{ "%.2f"|format(m.recall * 100) }}%</td>
+          <td>{{ "%.2f"|format(m.f1_score * 100) }}%</td>
+          <td>{{ m.support }}</td>
+        </tr>
+        {% endfor %}
+        <tr>
+          <td><strong>Macro Average</strong></td>
+          <td><strong>{{ "%.2f"|format(overview.evaluation.test_metrics.macro_avg.precision * 100) }}%</strong></td>
+          <td><strong>{{ "%.2f"|format(overview.evaluation.test_metrics.macro_avg.recall * 100) }}%</strong></td>
+          <td><strong>{{ "%.2f"|format(overview.evaluation.test_metrics.macro_avg.f1_score * 100) }}%</strong></td>
+          <td><strong>{{ overview.evaluation.test_metrics.macro_avg.support }}</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

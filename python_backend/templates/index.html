@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Home Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Sentiment Analysis: How AI Understands Human Emotions in Text</h1>
+  <p>Analyze Positive, Negative, and Neutral comments using a genuinely trained Python 1D Convolutional Neural Network (1D CNN).</p>
+</div>
+
+<div class="grid-4">
+  <div class="kpi-card">
+    <div class="kpi-label">Total Analyzed Comments</div>
+    <div class="kpi-value">{{ overview.predictions.total_predictions }}</div>
+    <div class="kpi-sub">Stored in SQLite via Python</div>
+  </div>
+  <div class="kpi-card kpi-pos">
+    <div class="kpi-label">Positive</div>
+    <div class="kpi-value">{{ overview.predictions.counts.Positive }}</div>
+    <div class="kpi-sub">{{ overview.predictions.percentages.Positive }}% of analyzed</div>
+  </div>
+  <div class="kpi-card kpi-neg">
+    <div class="kpi-label">Negative</div>
+    <div class="kpi-value">{{ overview.predictions.counts.Negative }}</div>
+    <div class="kpi-sub">{{ overview.predictions.percentages.Negative }}% of analyzed</div>
+  </div>
+  <div class="kpi-card kpi-neu">
+    <div class="kpi-label">Neutral</div>
+    <div class="kpi-value">{{ overview.predictions.counts.Neutral }}</div>
+    <div class="kpi-sub">{{ overview.predictions.percentages.Neutral }}% of analyzed</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Active 1D CNN Model Summary</h2>
+    {% if overview.active_model %}
+      <p>
+        <strong>Active Version:</strong> <span class="badge badge-active">{{ overview.active_model.version_id }}</span><br>
+        <strong>Engine:</strong> {{ overview.active_model.engine }}<br>
+        <strong>Best Validation Accuracy:</strong> {{ "%.2f"|format(overview.active_model.best_val_accuracy * 100) }}%<br>
+        <strong>Held-Out Test Accuracy:</strong>
+        {% if overview.evaluation %}{{ "%.2f"|format(overview.evaluation.test_metrics.accuracy * 100) }}%{% else %}Not evaluated yet{% endif %}<br>
+        <strong>Trainable Parameters:</strong> {{ "{:,}".format(overview.active_model.parameter_count) }} &middot;
+        <strong>Vocabulary:</strong> {{ overview.active_model.vocab_size }} tokens
+      </p>
+    {% else %}
+      <p>No active model trained yet.</p>
+    {% endif %}
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+      <a class="btn btn-primary" href="{{ url_for('analyze') }}">Analyze a Comment</a>
+      <a class="btn btn-success" href="{{ url_for('training_monitor') }}">Live Model Training</a>
+      <a class="btn btn-outline" href="{{ url_for('training_lab') }}">Interactive Training Lab</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Sentiment Distribution (Analyzed Comments)</h2>
+    <div class="prob-row">
+      <div class="prob-header"><span>Positive</span><span>{{ overview.predictions.percentages.Positive }}%</span></div>
+      <div class="prob-track"><div class="prob-fill fill-pos" style="width:{{ overview.predictions.percentages.Positive }}%;"></div></div>
+    </div>
+    <div class="prob-row">
+      <div class="prob-header"><span>Negative</span><span>{{ overview.predictions.percentages.Negative }}%</span></div>
+      <div class="prob-track"><div class="prob-fill fill-neg" style="width:{{ overview.predictions.percentages.Negative }}%;"></div></div>
+    </div>
+    <div class="prob-row">
+      <div class="prob-header"><span>Neutral</span><span>{{ overview.predictions.percentages.Neutral }}%</span></div>
+      <div class="prob-track"><div class="prob-fill fill-neu" style="width:{{ overview.predictions.percentages.Neutral }}%;"></div></div>
+    </div>
+    <p style="font-size:0.85rem;color:var(--muted);margin-top:12px;">
+      All counts and percentages above come directly from the SQLite database (<code>data/sentiment_app.db</code>) and saved evaluation artifacts.
+    </p>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Recent Predictions</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Comment</th>
+          <th>Predicted</th>
+          <th>Positive</th>
+          <th>Negative</th>
+          <th>Neutral</th>
+          <th>Model</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in recent_predictions %}
+        <tr>
+          <td>#{{ row.id }}</td>
+          <td>{{ row.comment }}</td>
+          <td><span class="badge badge-{{ row.predicted_sentiment|lower }}">{{ row.predicted_sentiment }}</span></td>
+          <td>{{ "%.2f"|format(row.prob_positive) }}%</td>
+          <td>{{ "%.2f"|format(row.prob_negative) }}%</td>
+          <td>{{ "%.2f"|format(row.prob_neutral) }}%</td>
+          <td>{{ row.model_version }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" style="text-align:center;color:var(--muted);">No predictions recorded yet. Visit Analyze Comment to test the 1D CNN.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

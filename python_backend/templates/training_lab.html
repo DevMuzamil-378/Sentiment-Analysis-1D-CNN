@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Interactive Sentiment Training Lab{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Interactive Sentiment Training Lab</h1>
+  <p>Contribute human-labeled examples, review pending entries, approve them into the supplemental dataset, and launch a versioned 1D CNN retraining run.</p>
+</div>
+
+<div id="lab-feedback" class="alert alert-info" style="display:none;"></div>
+
+{% for w in lab.warnings %}
+  <div class="alert alert-warn"><strong>Data Integrity Notice:</strong> {{ w }}</div>
+{% endfor %}
+
+<div class="grid-2">
+  <div class="card">
+    <h2>1. Add Human-Labeled Training Example</h2>
+    <form id="lab-add-form">
+      <label for="lab-text">Sentence / Comment</label>
+      <textarea id="lab-text" rows="3" placeholder="Enter a new comment to label explicitly..." required></textarea>
+
+      <label style="margin-top:12px;">Explicit Human Label (Never Auto-Labeled)</label>
+      <div class="label-pills">
+        <label class="label-pill"><input type="radio" name="lab_sentiment" value="Positive" required> <span class="badge badge-positive">Positive</span></label>
+        <label class="label-pill"><input type="radio" name="lab_sentiment" value="Negative" required> <span class="badge badge-negative">Negative</span></label>
+        <label class="label-pill"><input type="radio" name="lab_sentiment" value="Neutral" required> <span class="badge badge-neutral">Neutral</span></label>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Add to Pending Review</button>
+    </form>
+    <p style="font-size:0.82rem;color:var(--muted);margin-top:12px;">
+      Safeguard: User-provided labels may be subjective or noisy. All examples are stored separately from the original dataset, and the held-out test set is <strong>never modified</strong>.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>2. Approved Supplemental Dataset &amp; Retraining</h2>
+    <div class="grid-3" style="margin-bottom:12px;">
+      <div class="kpi-card kpi-pos" style="padding:12px;"><div class="kpi-label">Approved Pos</div><div class="kpi-value" style="font-size:1.4rem;">{{ lab.approved_class_counts.Positive }}</div></div>
+      <div class="kpi-card kpi-neg" style="padding:12px;"><div class="kpi-label">Approved Neg</div><div class="kpi-value" style="font-size:1.4rem;">{{ lab.approved_class_counts.Negative }}</div></div>
+      <div class="kpi-card kpi-neu" style="padding:12px;"><div class="kpi-label">Approved Neu</div><div class="kpi-value" style="font-size:1.4rem;">{{ lab.approved_class_counts.Neutral }}</div></div>
+    </div>
+    <p style="font-size:0.9rem;">
+      <strong>Total Approved Examples:</strong> {{ lab.approved_count }} (minimum required: {{ lab.min_approved_required }})<br>
+      <strong>Pending Review:</strong> {{ lab.pending_count }} (Pos: {{ lab.pending_class_counts.Positive }}, Neg: {{ lab.pending_class_counts.Negative }}, Neu: {{ lab.pending_class_counts.Neutral }})
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+      <button type="button" id="btn-approve-all" class="btn btn-outline" {% if lab.pending_count == 0 %}disabled{% endif %}>Approve All Pending ({{ lab.pending_count }})</button>
+      <button type="button" id="btn-start-retrain" class="btn btn-success" {% if not lab.can_retrain %}disabled{% endif %}>Start Retraining (Versioned 1D CNN)</button>
+      <a href="{{ url_for('training_monitor') }}" class="btn btn-primary">View Live Monitor</a>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>3. Pending Examples Review Table</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>Comment Text</th><th>Human Label</th><th>Cleaned Text</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for ex in lab.pending_examples %}
+        <tr>
+          <td>#{{ ex.id }}</td>
+          <td>{{ ex.text }}</td>
+          <td><span class="badge badge-{{ ex.sentiment|lower }}">{{ ex.sentiment }}</span></td>
+          <td><code>{{ ex.cleaned_text }}</code></td>
+          <td><button type="button" class="btn btn-danger btn-sm" data-delete-example="{{ ex.id }}">Remove</button></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" style="text-align:center;color:var(--muted);">No pending examples awaiting review.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h2>4. Model Version Comparison Summary</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Version</th>
+          <th>Status</th>
+          <th>Train Samples</th>
+          <th>Supplemental Used</th>
+          <th>Best Val Acc</th>
+          <th>Best Val Loss</th>
+          <th>Trained At (UTC)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for v in versions %}
+        <tr>
+          <td><strong>{{ v.version_id }}</strong></td>
+          <td>{% if v.is_active %}<span class="badge badge-active">ACTIVE</span>{% else %}<span class="badge badge-archived">ARCHIVED</span>{% endif %}</td>
+          <td>{{ v.train_samples }}</td>
+          <td>{{ v.supplemental_examples_used }}</td>
+          <td>{{ "%.2f"|format(v.best_val_accuracy * 100) }}%</td>
+          <td>{{ "%.4f"|format(v.best_val_loss) }}</td>
+          <td style="font-size:0.82rem;color:var(--muted);">{{ v.trained_at[:19] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/training_lab.js') }}"></script>
+{% endblock %}

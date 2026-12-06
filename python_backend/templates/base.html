@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Sentiment Analysis 1D CNN{% endblock %} — University of Sargodha</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <nav class="navbar">
+    <a class="brand" href="{{ url_for('index') }}">
+      <span class="brand-badge">1D CNN</span>
+      <span>Sentiment Analysis AI</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="{{ url_for('index') }}" class="{% if request.path == '/' %}active{% endif %}">Dashboard</a></li>
+      <li><a href="{{ url_for('analyze') }}" class="{% if request.path == '/analyze' %}active{% endif %}">Analyze Comment</a></li>
+      <li><a href="{{ url_for('batch_analysis') }}" class="{% if request.path == '/batch' %}active{% endif %}">Batch CSV</a></li>
+      <li><a href="{{ url_for('history') }}" class="{% if request.path == '/history' %}active{% endif %}">History</a></li>
+      <li><a href="{{ url_for('analytics') }}" class="{% if request.path == '/analytics' %}active{% endif %}">Analytics</a></li>
+      <li><a href="{{ url_for('model_info') }}" class="{% if request.path == '/model-info' %}active{% endif %}">Model Info</a></li>
+      <li><a href="{{ url_for('training_monitor') }}" class="{% if request.path == '/training-monitor' %}active{% endif %}">Live Training</a></li>
+      <li><a href="{{ url_for('training_lab') }}" class="{% if request.path == '/training-lab' %}active{% endif %}">Training Lab</a></li>
+      <li><a href="{{ url_for('about') }}" class="{% if request.path == '/about' %}active{% endif %}">How It Works</a></li>
+    </ul>
+  </nav>
+
+  <div class="status-strip">
+    <div>
+      <span class="status-dot {% if model_ready %}dot-ready{% else %}dot-warn{% endif %}"></span>
+      <strong>Model Status:</strong> {{ model_status }}
+    </div>
+    <div>
+      BS Artificial Intelligence (CMPC-5207) &middot; 3rd Semester (SS1) &middot; University of Sargodha
+    </div>
+  </div>
+
+  <main class="container">
+    {% if not model_ready %}
+      <div class="alert alert-warn">
+        <strong>Model Not Ready:</strong> {{ model_status }} Go to <a href="{{ url_for('training_monitor') }}">Live Training</a> to train a 1D CNN model.
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    Sentiment Analysis: How AI Understands Human Emotions in Text &mdash; Python Flask + 1D CNN Backend &middot; Supervised by Ma'am Rawaish Talat
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

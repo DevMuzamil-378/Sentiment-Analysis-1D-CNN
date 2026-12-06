@@ -1,0 +1,170 @@
+{
+  "source": {
+    "source_type": "Documented Offline Fallback Multi-Domain Sentiment Dataset",
+    "path": "original_dataset.csv",
+    "license": "CC0 / Academic Educational Use (University of Sargodha AI Project)",
+    "limitations": "Generated offline because internet access was unavailable during build. Uses structured multi-domain review/comment patterns across products, services, delivery, software, and factual statements; real-world noisy social media slang, sarcasm, and rare vocabulary are underrepresented compared to large web corpora. Can be replaced at any time by placing a public 3-class CSV (columns: text,sentiment) such as Kaggle Twitter US Airline Sentiment at data/original_dataset.csv and re-running python training/prepare_dataset.py."
+  },
+  "using_fallback_dataset": true,
+  "raw_records": 1818,
+  "missing_or_invalid_removed": 6,
+  "duplicates_removed": 12,
+  "clean_records": 1800,
+  "classes": [
+    "Negative",
+    "Neutral",
+    "Positive"
+  ],
+  "class_counts": {
+    "Negative": 600,
+    "Neutral": 600,
+    "Positive": 600
+  },
+  "class_distribution_pct": {
+    "Negative": 33.33,
+    "Neutral": 33.33,
+    "Positive": 33.33
+  },
+  "splits": {
+    "train": 1260,
+    "validation": 270,
+    "test": 270,
+    "stratified": true,
+    "random_seed": 42
+  },
+  "sample_records": [
+    {
+      "text": "Waste of time and money \u2014 the delivery turned out awful.",
+      "cleaned_text": "waste of time and money the delivery turned out awful",
+      "sentiment": "Negative"
+    },
+    {
+      "text": "I regret trying the packaging because the quality was unacceptable.",
+      "cleaned_text": "i regret trying the packaging because the quality was unacceptable",
+      "sentiment": "Negative"
+    },
+    {
+      "text": "As listed on the page, the file is stored in the archive.",
+      "cleaned_text": "as listed on the page the file is stored in the archive",
+      "sentiment": "Neutral"
+    },
+    {
+      "text": "In the latest table, the schedule contains two items.",
+      "cleaned_text": "in the latest table the schedule contains two items",
+      "sentiment": "Neutral"
+    },
+    {
+      "text": "Definitely worth it because the laptop is consistently amazing.",
+      "cleaned_text": "definitely worth it because the laptop is consistently amazing",
+      "sentiment": "Positive"
+    },
+    {
+      "text": "I really enjoyed the software update. Everything was wonderful.",
+      "cleaned_text": "i really enjoyed the software update everything was wonderful",
+      "sentiment": "Positive"
+    }
+  ],
+  "preprocessing_examples": [
+    {
+      "before": "Waste of time and money \u2014 the delivery turned out awful.",
+      "after": "waste of time and money the delivery turned out awful",
+      "tokens": [
+        "waste",
+        "of",
+        "time",
+        "and",
+        "money",
+        "the",
+        "delivery",
+        "turned",
+        "out",
+        "awful"
+      ],
+      "sentiment": "Negative"
+    },
+    {
+      "before": "I regret trying the packaging because the quality was unacceptable.",
+      "after": "i regret trying the packaging because the quality was unacceptable",
+      "tokens": [
+        "i",
+        "regret",
+        "trying",
+        "the",
+        "packaging",
+        "because",
+        "the",
+        "quality",
+        "was",
+        "unacceptable"
+      ],
+      "sentiment": "Negative"
+    },
+    {
+      "before": "As listed on the page, the file is stored in the archive.",
+      "after": "as listed on the page the file is stored in the archive",
+      "tokens": [
+        "as",
+        "listed",
+        "on",
+        "the",
+        "page",
+        "the",
+        "file",
+        "is",
+        "stored",
+        "in",
+        "the",
+        "archive"
+      ],
+      "sentiment": "Neutral"
+    },
+    {
+      "before": "In the latest table, the schedule contains two items.",
+      "after": "in the latest table the schedule contains two items",
+      "tokens": [
+        "in",
+        "the",
+        "latest",
+        "table",
+        "the",
+        "schedule",
+        "contains",
+        "two",
+        "items"
+      ],
+      "sentiment": "Neutral"
+    },
+    {
+      "before": "Definitely worth it because the laptop is consistently amazing.",
+      "after": "definitely worth it because the laptop is consistently amazing",
+      "tokens": [
+        "definitely",
+        "worth",
+        "it",
+        "because",
+        "the",
+        "laptop",
+        "is",
+        "consistently",
+        "amazing"
+      ],
+      "sentiment": "Positive"
+    },
+    {
+      "before": "I really enjoyed the software update. Everything was wonderful.",
+      "after": "i really enjoyed the software update everything was wonderful",
+      "tokens": [
+        "i",
+        "really",
+        "enjoyed",
+        "the",
+        "software",
+        "update",
+        "everything",
+        "was",
+        "wonderful"
+      ],
+      "sentiment": "Positive"
+    }
+  ]
+}

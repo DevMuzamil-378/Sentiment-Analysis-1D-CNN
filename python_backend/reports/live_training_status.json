@@ -1,0 +1,80 @@
+{
+  "run_id": "run_3a6409f3",
+  "status": "completed",
+  "engine": "NumPy 1D CNN (Offline Fallback Engine)",
+  "version_id": "v2",
+  "include_supplemental": false,
+  "supplemental_count": 0,
+  "train_samples": 1260,
+  "val_samples": 270,
+  "current_epoch": 6,
+  "total_epochs": 18,
+  "current_batch": 40,
+  "total_batches": 40,
+  "progress_pct": 100.0,
+  "train_accuracy": 1.0,
+  "val_accuracy": 0.9889,
+  "train_loss": 0.0,
+  "val_loss": 0.0373,
+  "best_val_accuracy": 0.9889,
+  "best_val_loss": 0.0297,
+  "best_epoch": 2,
+  "checkpoint_saved": true,
+  "promoted_to_active": true,
+  "start_time": "2026-12-06T11:56:14.599862+00:00",
+  "end_time": "2026-12-06T11:56:16.411085+00:00",
+  "elapsed_seconds": 1.81,
+  "epochs_history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.034,
+      "train_accuracy": 0.996,
+      "val_loss": 0.0483,
+      "val_accuracy": 0.9889,
+      "elapsed_seconds": 0.24
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.0013,
+      "train_accuracy": 1.0,
+      "val_loss": 0.0297,
+      "val_accuracy": 0.9889,
+      "elapsed_seconds": 0.46
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.0001,
+      "train_accuracy": 1.0,
+      "val_loss": 0.0311,
+      "val_accuracy": 0.9889,
+      "elapsed_seconds": 0.67
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.0,
+      "train_accuracy": 1.0,
+      "val_loss": 0.0331,
+      "val_accuracy": 0.9889,
+      "elapsed_seconds": 0.9
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.0,
+      "train_accuracy": 1.0,
+      "val_loss": 0.0363,
+      "val_accuracy": 0.9852,
+      "elapsed_seconds": 1.1
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.0,
+      "train_accuracy": 1.0,
+      "val_loss": 0.0373,
+      "val_accuracy": 0.9889,
+      "elapsed_seconds": 1.29
+    }
+  ],
+  "message": "Completed v2 \u2014 Val Acc: 98.89%. Promoted as initial active model.",
+  "error": null,
+  "_start_ts": 1796558174.599862
+}

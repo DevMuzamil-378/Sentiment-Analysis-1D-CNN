@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Live Model Training Monitor{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Live Model Training Dashboard</h1>
+  <p>Start a genuine 1D CNN training run in the Python backend and watch real epoch accuracy and loss callbacks update live.</p>
+</div>
+
+<div id="training-feedback" class="alert alert-info" style="display:none;"></div>
+
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+    <div>
+      <h2 style="margin-bottom:4px;">Training Control Panel (CPU-Compatible Defaults)</h2>
+      <div style="font-size:0.86rem;color:var(--muted);" id="live-message">{{ status.message }}</div>
+    </div>
+    <div>
+      Status: <span id="live-status-badge" class="badge badge-archived">{{ status.status|upper }}</span>
+    </div>
+  </div>
+
+  <div class="grid-4" style="margin-top:14px;">
+    <div>
+      <label for="cfg-epochs">Epochs (2–30)</label>
+      <input type="number" id="cfg-epochs" min="2" max="30" value="{{ default_epochs }}">
+    </div>
+    <div>
+      <label for="cfg-batch">Batch Size</label>
+      <select id="cfg-batch">
+        <option value="16">16</option>
+        <option value="32" selected>32 (Default)</option>
+        <option value="64">64</option>
+      </select>
+    </div>
+    <div>
+      <label for="cfg-lr">Learning Rate (Adam)</label>
+      <input type="number" id="cfg-lr" step="0.001" min="0.0005" max="0.05" value="{{ default_lr }}">
+    </div>
+    <div style="display:flex;flex-direction:column;justify-content:flex-end;">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:10px;">
+        <input type="checkbox" id="cfg-supplemental" style="width:auto;">
+        Include Approved Training Lab Examples
+      </label>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap;">
+    <button type="button" id="btn-start-training" class="btn btn-success">Start Real 1D CNN Training</button>
+    <button type="button" id="btn-cancel-training" class="btn btn-danger" disabled>Cancel Training</button>
+    <a href="{{ url_for('training_lab') }}" class="btn btn-outline">Open Interactive Training Lab</a>
+  </div>
+
+  <div style="margin-top:14px;">
+    <div class="prob-header">
+      <span>Overall Training Progress</span>
+      <span id="live-progress-pct">{{ status.progress_pct }}%</span>
+    </div>
+    <div class="progress-track">
+      <div id="live-progress-bar" class="progress-fill" style="width:{{ status.progress_pct }}%;"></div>
+    </div>
+  </div>
+</div>
+
+<div class="grid-4">
+  <div class="kpi-card">
+    <div class="kpi-label">Epoch / Batch</div>
+    <div class="kpi-value" id="live-epoch">{{ status.current_epoch }} / {{ status.total_epochs }}</div>
+    <div class="kpi-sub">Batch: <span id="live-batch">{{ status.current_batch }} / {{ status.total_batches }}</span></div>
+  </div>
+  <div class="kpi-card kpi-pos">
+    <div class="kpi-label">Train / Val Accuracy</div>
+    <div class="kpi-value" id="live-val-acc">{% if status.val_accuracy is not none %}{{ "%.2f"|format(status.val_accuracy * 100) }}%{% else %}—{% endif %}</div>
+    <div class="kpi-sub">Train Acc: <span id="live-train-acc">{% if status.train_accuracy is not none %}{{ "%.2f"|format(status.train_accuracy * 100) }}%{% else %}—{% endif %}</span></div>
+  </div>
+  <div class="kpi-card kpi-neg">
+    <div class="kpi-label">Train / Val Loss</div>
+    <div class="kpi-value" id="live-val-loss">{% if status.val_loss is not none %}{{ "%.4f"|format(status.val_loss) }}{% else %}—{% endif %}</div>
+    <div class="kpi-sub">Train Loss: <span id="live-train-loss">{% if status.train_loss is not none %}{{ "%.4f"|format(status.train_loss) }}{% else %}—{% endif %}</span></div>
+  </div>
+  <div class="kpi-card kpi-neu">
+    <div class="kpi-label">Best Val Acc &amp; Checkpoint</div>
+    <div class="kpi-value" id="live-best-val">{% if status.best_val_accuracy is not none %}{{ "%.2f"|format(status.best_val_accuracy * 100) }}%{% else %}—{% endif %}</div>
+    <div class="kpi-sub">Elapsed: <span id="live-elapsed">{{ status.elapsed_seconds }}s</span> &middot; Checkpoint: <span id="live-checkpoint">{% if status.checkpoint_saved %}Saved{% else %}Pending{% endif %}</span></div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Live Accuracy vs. Epoch (Real Callbacks)</h2>
+    <div id="live-acc-chart" class="chart-box"></div>
+  </div>
+  <div class="card">
+    <h2>Live Loss vs. Epoch (Real Callbacks)</h2>
+    <div id="live-loss-chart" class="chart-box"></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Epoch-by-Epoch Callback Metrics</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Epoch</th>
+          <th>Training Accuracy</th>
+          <th>Validation Accuracy</th>
+          <th>Training Loss</th>
+          <th>Validation Loss</th>
+          <th>Elapsed</th>
+        </tr>
+      </thead>
+      <tbody id="epoch-metrics-body">
+        <tr><td colspan="6" style="text-align:center;color:var(--muted);">Loading callback history...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/training_monitor.js') }}"></script>
+{% endblock %}

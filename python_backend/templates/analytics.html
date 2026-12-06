@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Analytics Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Analytics &amp; Evaluation Dashboard</h1>
+  <p>Actual prediction distributions from SQLite paired with real 1D CNN training curves and held-out test confusion matrix.</p>
+</div>
+
+<div class="grid-4">
+  <div class="kpi-card">
+    <div class="kpi-label">Stored Predictions</div>
+    <div class="kpi-value">{{ overview.predictions.total_predictions }}</div>
+    <div class="kpi-sub">Avg Confidence: {{ overview.predictions.avg_confidence_pct }}%</div>
+  </div>
+  <div class="kpi-card kpi-pos">
+    <div class="kpi-label">Positive Share</div>
+    <div class="kpi-value">{{ overview.predictions.percentages.Positive }}%</div>
+    <div class="kpi-sub">{{ overview.predictions.counts.Positive }} comment(s)</div>
+  </div>
+  <div class="kpi-card kpi-neg">
+    <div class="kpi-label">Negative Share</div>
+    <div class="kpi-value">{{ overview.predictions.percentages.Negative }}%</div>
+    <div class="kpi-sub">{{ overview.predictions.counts.Negative }} comment(s)</div>
+  </div>
+  <div class="kpi-card kpi-neu">
+    <div class="kpi-label">Neutral Share</div>
+    <div class="kpi-value">{{ overview.predictions.percentages.Neutral }}%</div>
+    <div class="kpi-sub">{{ overview.predictions.counts.Neutral }} comment(s)</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>1D CNN Training vs. Validation Accuracy</h2>
+    <img class="chart-img" src="{{ url_for('static', filename='charts/training_accuracy.png') }}" alt="1D CNN Accuracy Curve">
+  </div>
+  <div class="card">
+    <h2>1D CNN Training vs. Validation Loss</h2>
+    <img class="chart-img" src="{{ url_for('static', filename='charts/training_loss.png') }}" alt="1D CNN Loss Curve">
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Confusion Matrix (Untouched Test Set)</h2>
+    <img class="chart-img" src="{{ url_for('static', filename='charts/confusion_matrix.png') }}" alt="Confusion Matrix">
+  </div>
+  <div class="card">
+    <h2>1D CNN vs. TF-IDF Logistic Regression Baseline</h2>
+    {% if overview.evaluation and overview.baseline %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Model</th><th>Test Accuracy</th><th>Macro Precision</th><th>Macro Recall</th><th>Macro F1</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1D CNN ({{ overview.evaluation.version_id }})</strong></td>
+              <td>{{ "%.2f"|format(overview.evaluation.test_metrics.accuracy * 100) }}%</td>
+              <td>{{ "%.2f"|format(overview.evaluation.test_metrics.macro_avg.precision * 100) }}%</td>
+              <td>{{ "%.2f"|format(overview.evaluation.test_metrics.macro_avg.recall * 100) }}%</td>
+              <td>{{ "%.2f"|format(overview.evaluation.test_metrics.macro_avg.f1_score * 100) }}%</td>
+            </tr>
+            <tr>
+              <td>{{ overview.baseline.model_name }}</td>
+              <td>{{ "%.2f"|format(overview.baseline.test_metrics.accuracy * 100) }}%</td>
+              <td>{{ "%.2f"|format(overview.baseline.test_metrics.macro_avg.precision * 100) }}%</td>
+              <td>{{ "%.2f"|format(overview.baseline.test_metrics.macro_avg.recall * 100) }}%</td>
+              <td>{{ "%.2f"|format(overview.baseline.test_metrics.macro_avg.f1_score * 100) }}%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+
+    <h3 style="margin-top:16px;">Daily Prediction Trends (SQLite)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Positive</th><th>Negative</th><th>Neutral</th></tr></thead>
+        <tbody>
+          {% for d in overview.predictions.daily_trends %}
+            <tr><td>{{ d.date }}</td><td>{{ d.Positive }}</td><td>{{ d.Negative }}</td><td>{{ d.Neutral }}</td></tr>
+          {% else %}
+            <tr><td colspan="4" style="text-align:center;color:var(--muted);">Analyze comments to populate daily trend history.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

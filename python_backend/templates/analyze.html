@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Single Comment Analysis{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Single Comment Sentiment Analysis</h1>
+  <p>Enter any human-written comment. The Python backend cleans, tokenizes, encodes, and runs it through the saved 1D CNN model.</p>
+</div>
+
+{% if error %}
+  <div class="alert alert-error">{{ error }}</div>
+{% endif %}
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Analyze Comment</h2>
+    <form method="POST" action="{{ url_for('analyze') }}">
+      <label for="comment-input">Comment Text (2 to 1,000 characters)</label>
+      <textarea id="comment-input" name="comment" rows="4" placeholder="Type a product review, feedback, or factual statement...">{{ comment_text }}</textarea>
+      <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-primary" type="submit" {% if not model_ready %}disabled{% endif %}>Predict Sentiment (1D CNN)</button>
+      </div>
+    </form>
+
+    <div style="margin-top:18px;border-top:1px solid var(--border);padding-top:14px;">
+      <strong style="font-size:0.88rem;color:var(--muted);">Quick Fill Demonstration Examples:</strong>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+        {% for ex in demo_examples %}
+          <button type="button" class="btn btn-outline btn-sm" data-demo-text="{{ ex.text }}">{{ ex.expected }} Demo</button>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>1D CNN Prediction Output</h2>
+    {% if result %}
+      <p><strong>Original Comment:</strong> "{{ result.original_comment }}"</p>
+      <p>
+        <strong>Predicted Sentiment:</strong>
+        <span class="badge badge-{{ result.predicted_sentiment|lower }}" style="font-size:0.95rem;">{{ result.predicted_sentiment }}</span>
+        &nbsp; <strong>Model Confidence (Top Softmax Probability):</strong> {{ "%.2f"|format(result.confidence) }}%
+        &nbsp; <span class="badge badge-archived">{{ result.model_version }}</span>
+      </p>
+
+      <div class="prob-row">
+        <div class="prob-header"><span>Positive</span><span>{{ "%.2f"|format(result.prob_positive) }}%</span></div>
+        <div class="prob-track"><div class="prob-fill fill-pos" style="width:{{ result.prob_positive }}%;"></div></div>
+      </div>
+      <div class="prob-row">
+        <div class="prob-header"><span>Negative</span><span>{{ "%.2f"|format(result.prob_negative) }}%</span></div>
+        <div class="prob-track"><div class="prob-fill fill-neg" style="width:{{ result.prob_negative }}%;"></div></div>
+      </div>
+      <div class="prob-row">
+        <div class="prob-header"><span>Neutral</span><span>{{ "%.2f"|format(result.prob_neutral) }}%</span></div>
+        <div class="prob-track"><div class="prob-fill fill-neu" style="width:{{ result.prob_neutral }}%;"></div></div>
+      </div>
+
+      <p style="font-size:0.82rem;color:var(--muted);margin-top:10px;">
+        Note: Probabilities are raw softmax outputs from the 1D CNN summing to ~100%. Confidence reflects statistical pattern match in text, not human emotional certainty.
+      </p>
+
+      <h3 style="margin-top:14px;">Processing Workflow</h3>
+      <ol style="margin:0;padding-left:18px;font-size:0.86rem;color:var(--muted);">
+        {% for step in result.workflow_steps %}
+          <li style="margin-bottom:4px;">{{ step }}</li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p style="color:var(--muted);">Submit a comment on the left to inspect its cleaned tokens, softmax class probabilities, and model confidence.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <h2>Live Demonstration Examples (Evaluated by Active 1D CNN)</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Example Comment</th>
+          <th>Expected</th>
+          <th>1D CNN Prediction</th>
+          <th>Positive</th>
+          <th>Negative</th>
+          <th>Neutral</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in demo_outputs %}
+        <tr>
+          <td>{{ d.original_comment }}</td>
+          <td>{{ d.expected }}</td>
+          <td><span class="badge badge-{{ d.predicted_sentiment|lower }}">{{ d.predicted_sentiment }}</span></td>
+          <td>{{ "%.2f"|format(d.prob_positive) }}%</td>
+          <td>{{ "%.2f"|format(d.prob_negative) }}%</td>
+          <td>{{ "%.2f"|format(d.prob_neutral) }}%</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

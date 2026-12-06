@@ -1,0 +1,39 @@
+{
+  "version_id": "v2",
+  "run_id": "run_3a6409f3",
+  "trained_at": "2026-12-06T11:56:15.957880+00:00",
+  "engine": "NumPy 1D CNN (Offline Fallback Engine)",
+  "model_filename": "cnn_model_numpy.npz",
+  "architecture_layers": [
+    "Input(shape=(40,))",
+    "Embedding(vocab=442, dim=48)",
+    "Conv1D(filters=48, kernel_size=3, activation='relu')",
+    "GlobalMaxPooling1D()",
+    "Dense(units=32, activation='relu')",
+    "Dropout(rate=0.35)",
+    "Dense(units=3, activation='softmax')"
+  ],
+  "parameter_count": 29843,
+  "vocab_size": 442,
+  "max_seq_len": 40,
+  "classes": [
+    "Negative",
+    "Neutral",
+    "Positive"
+  ],
+  "train_samples": 1260,
+  "val_samples": 270,
+  "include_supplemental": false,
+  "supplemental_examples_used": 0,
+  "epochs_requested": 18,
+  "epochs_completed": 6,
+  "batch_size": 32,
+  "learning_rate": 0.005,
+  "random_seed": 42,
+  "final_train_accuracy": 1.0,
+  "final_train_loss": 0.0,
+  "best_val_accuracy": 0.9889,
+  "best_val_loss": 0.0297,
+  "promoted_to_active": true,
+  "promotion_reason": "Promoted as initial active model."
+}

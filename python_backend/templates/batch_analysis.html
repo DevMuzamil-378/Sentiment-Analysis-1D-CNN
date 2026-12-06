@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Batch CSV Analysis{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Batch CSV Sentiment Analysis</h1>
+  <p>Upload a CSV file containing user comments. Python validates the file, runs batch 1D CNN inference, and provides a downloadable results CSV.</p>
+</div>
+
+{% if error %}
+  <div class="alert alert-error">{{ error }}</div>
+{% endif %}
+
+<div class="card">
+  <h2>Upload Comments CSV</h2>
+  <form method="POST" action="{{ url_for('batch_analysis') }}" enctype="multipart/form-data">
+    <div class="grid-2">
+      <div>
+        <label for="csv_file">CSV File (Max 5 MB, up to 2,000 rows)</label>
+        <input type="file" id="csv_file" name="csv_file" accept=".csv" required>
+      </div>
+      <div>
+        <label for="comment_column">Comment Column Name (optional — auto-detects text/comment/review)</label>
+        <input type="text" id="comment_column" name="comment_column" value="{{ selected_column }}" placeholder="e.g., text or comment">
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary" {% if not model_ready %}disabled{% endif %}>Process Batch CSV</button>
+  </form>
+</div>
+
+{% if summary %}
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+    <h2>Batch Results Summary (Column: <code>{{ selected_column }}</code>)</h2>
+    {% if download_token %}
+      <a class="btn btn-success" href="{{ url_for('download_batch_results', token=download_token) }}">Download Results CSV</a>
+    {% endif %}
+  </div>
+  <div class="grid-4" style="margin-top:12px;">
+    <div class="kpi-card"><div class="kpi-label">Processed Rows</div><div class="kpi-value">{{ summary.processed_rows }}</div><div class="kpi-sub">Skipped invalid: {{ summary.skipped_invalid_rows }}</div></div>
+    <div class="kpi-card kpi-pos"><div class="kpi-label">Positive</div><div class="kpi-value">{{ summary.counts.Positive }}</div></div>
+    <div class="kpi-card kpi-neg"><div class="kpi-label">Negative</div><div class="kpi-value">{{ summary.counts.Negative }}</div></div>
+    <div class="kpi-card kpi-neu"><div class="kpi-label">Neutral</div><div class="kpi-value">{{ summary.counts.Neutral }}</div></div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Row</th>
+          <th>Comment</th>
+          <th>Predicted</th>
+          <th>Positive</th>
+          <th>Negative</th>
+          <th>Neutral</th>
+          <th>Confidence</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in results %}
+        <tr>
+          <td>{{ r.row_number }}</td>
+          <td>{{ r.comment }}</td>
+          <td><span class="badge badge-{{ r.predicted_sentiment|lower }}">{{ r.predicted_sentiment }}</span></td>
+          <td>{{ "%.2f"|format(r.prob_positive) }}%</td>
+          <td>{{ "%.2f"|format(r.prob_negative) }}%</td>
+          <td>{{ "%.2f"|format(r.prob_neutral) }}%</td>
+          <td>{{ "%.2f"|format(r.confidence) }}%</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

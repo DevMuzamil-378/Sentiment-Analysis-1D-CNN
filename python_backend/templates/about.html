@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}How AI Sentiment Analysis Works{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>How the 1D CNN Sentiment Analysis System Works</h1>
+  <p>End-to-end explanation of NLP preprocessing, 1D Convolutional Neural Networks, backpropagation, and statistical classification.</p>
+</div>
+
+<div class="card">
+  <h2>End-to-End Inference Pipeline</h2>
+  <div class="flow-steps">
+    <div class="flow-node">1. Text Input</div><span class="flow-arrow">&rarr;</span>
+    <div class="flow-node">2. Cleaning &amp; Negation Preservation</div><span class="flow-arrow">&rarr;</span>
+    <div class="flow-node">3. Tokenization</div><span class="flow-arrow">&rarr;</span>
+    <div class="flow-node">4. Numerical Encoding &amp; Padding</div><span class="flow-arrow">&rarr;</span>
+    <div class="flow-node">5. Embedding &amp; 1D CNN Feature Extraction</div><span class="flow-arrow">&rarr;</span>
+    <div class="flow-node">6. Dense + Softmax Probabilities</div><span class="flow-arrow">&rarr;</span>
+    <div class="flow-node">7. Final Sentiment &amp; SQLite Log</div>
+  </div>
+  <div class="alert alert-info" style="margin-top:14px;margin-bottom:0;">
+    <strong>Important Academic Clarification:</strong> This neural network learns <em>statistical patterns in word sequences</em> from labeled training data. It does not literally feel, experience, or consciously understand human emotions.
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Neural Network &amp; 1D CNN Fundamentals</h2>
+    <ul>
+      <li><strong>Artificial Neurons, Weights &amp; Biases:</strong> Each neuron computes a weighted sum of inputs plus a bias term (<code>z = w&middot;x + b</code>) and passes it through a non-linear activation function.</li>
+      <li><strong>Embedding Layer:</strong> Maps each word ID to a dense 48-dimensional vector so words used in similar contexts occupy nearby coordinates.</li>
+      <li><strong>1D Convolution Filters:</strong> Sliding 3-word kernels scan across the sentence to detect local sentiment phrases (e.g., <em>"not good"</em>, <em>"very disappointed"</em>, <em>"really enjoyed"</em>) producing feature maps.</li>
+      <li><strong>ReLU &amp; Global Max Pooling:</strong> ReLU (<code>max(0, x)</code>) adds non-linearity; Global Max Pooling keeps the strongest detected phrase signal per filter.</li>
+      <li><strong>Dropout &amp; Softmax Output:</strong> Dropout (35%) reduces overfitting; Softmax converts final logits into 3 probabilities (Positive, Negative, Neutral) summing to 100%.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Training, Backpropagation &amp; Evaluation</h2>
+    <ul>
+      <li><strong>Forward Propagation:</strong> Input sequences pass through every layer to produce predicted class probabilities.</li>
+      <li><strong>Categorical Cross-Entropy Loss:</strong> Measures how far predicted probabilities are from the true one-hot label.</li>
+      <li><strong>Backpropagation &amp; Adam:</strong> Uses the chain rule to compute partial derivatives of loss with respect to every weight and bias, then updates parameters with the Adam optimizer.</li>
+      <li><strong>Early Stopping &amp; Checkpointing:</strong> Monitors validation loss after every epoch and saves the best-generalizing weights automatically.</li>
+      <li><strong>Untouched Test Split:</strong> The held-out test set is reserved strictly for final Accuracy, Precision, Recall, F1-score, and Confusion Matrix evaluation.</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

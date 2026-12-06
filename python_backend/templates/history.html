@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Prediction History{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Prediction History (SQLite Database)</h1>
+  <p>Search and filter all comments previously analyzed by the Python 1D CNN backend.</p>
+</div>
+
+<div class="card">
+  <form method="GET" action="{{ url_for('history') }}" class="grid-4" style="align-items:end;margin-bottom:0;">
+    <div>
+      <label for="search">Keyword Search</label>
+      <input type="text" id="search" name="search" value="{{ search }}" placeholder="Search comment text...">
+    </div>
+    <div>
+      <label for="sentiment">Sentiment Filter</label>
+      <select id="sentiment" name="sentiment">
+        <option value="">All Sentiments</option>
+        {% for cls in sentiment_classes %}
+          <option value="{{ cls }}" {% if sentiment == cls %}selected{% endif %}>{{ cls }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="version">Model Version</label>
+      <select id="version" name="version">
+        <option value="">All Versions</option>
+        {% for v in versions %}
+          <option value="{{ v }}" {% if model_version == v %}selected{% endif %}>{{ v }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button type="submit" class="btn btn-primary">Filter</button>
+      <a href="{{ url_for('history') }}" class="btn btn-outline">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Stored Predictions ({{ records|length }} shown)</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Comment</th>
+          <th>Predicted</th>
+          <th>Pos %</th>
+          <th>Neg %</th>
+          <th>Neu %</th>
+          <th>Model</th>
+          <th>Timestamp (UTC)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td>#{{ r.id }}</td>
+          <td>{{ r.comment }}</td>
+          <td><span class="badge badge-{{ r.predicted_sentiment|lower }}">{{ r.predicted_sentiment }}</span></td>
+          <td>{{ "%.2f"|format(r.prob_positive) }}%</td>
+          <td>{{ "%.2f"|format(r.prob_negative) }}%</td>
+          <td>{{ "%.2f"|format(r.prob_neutral) }}%</td>
+          <td>{{ r.model_version }}</td>
+          <td style="font-size:0.8rem;color:var(--muted);">{{ r.created_at[:19] }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" style="text-align:center;color:var(--muted);">No matching records found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
